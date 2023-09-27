@@ -24,8 +24,18 @@ When requesting `Sign Out`, the user's refresh token is removed.
 
 ```mermaid
 sequenceDiagram
-    Alice->>+John: Hello John, how are you?
-    Alice->>+John: John, can you hear me?
-    John-->>-Alice: Hi Alice, I can hear you!
-    John-->>-Alice: I feel great!
+    actor Client
+    participant User
+    participant Identity
+    participant Database
+
+    Client ->>+ User: POST /account/user/signup-with-credential
+    User ->> User: Validate
+    User ->>+ Identity: POST /account/identity/register
+    Identity ->>+ Database: Persist identity
+    Database ->>- Identity: OK
+    Identity ->>- User: OK
+    User ->>+ Database: Persist user
+    Database ->>- User: OK
+    User ->>- Client: OK
 ```
