@@ -31,6 +31,56 @@ Based on the current requirements, Identity and User aggregates cooperate closel
 
 A bounded context will be a single deployment. In this situation, I agonised over whether an aggregate name should be in the API path. Just for now, it could add complexity and extra naming burden. However, what if we split the bounded context into two bounded contexts - User and Identity bounded contexts? In this situation, we should convert internal calls to external API calls and would be in trouble deciding which API belongs to which aggregate. I assumed it is good to determine the owner aggregate for an API in advance.
 
+## Business Flow Consideration
+
+When a single request from a client is required to execute multiple commands over aggregates? For instance, assume that a user is signing in. User aggregate executes the `SignInWithCredential` command to verify the given password is correct, and Identity aggregate executes `IssueAccessToken` to transfer the JWT token to the client. There are several ways to achieve the flow.
+
+```mermaid
+---
+title: Option 1 - Call Identity Aggregate from Account Interface (Application Service)
+---
+
+sequenceDiagram
+    actor Client
+    participant Interface as Account Interface
+    participant User as User Aggregate
+    participant Identity as Identity Aggregate
+
+    Client ->>+ Interface: Sign in
+    Interface ->>+ User: SignInWithCredential
+    User ->> User: Match password
+    User ->>- Interface: OK
+    Interface ->>+ Identity: IssueAccessToken
+    Identity ->>- Interface: OK
+    Interface ->>- Client: OK
+```
+
+```mermaid
+---
+title: Option 2 - Call Identity Aggregate from User Aggregate
+---
+
+sequenceDiagram
+    actor Client
+    participant Interface as Account Interface
+    participant User as User Aggregate
+    participant Identity as Identity Aggregate
+
+    Client ->>+ Interface: Sign in
+    Interface ->>+ User: SignInWithCredential
+    User ->> User: Match password
+    User ->>+ Identity: IssueAccessToken
+    Identity ->>- User: OK
+    User ->>- Interface: OK
+    Interface ->>- Client: OK
+```
+
+Option 1 decouples business flow concerns into the application service layer. This choice would be great when introducing BFF and context manager (or SAGA) because we only need to move the business flow into the orchestration mechanism.
+
+Option 2 recognises that issuing an access token is a part of the user's sign-in business logic. So, it assumes that the User aggregate must know the existence of the Identity aggregate (or service) and interact with it directly.
+
+There are pros and cons, and they may differ in every case. For this exercise, I will go to Option 1. I prefer to separate business flow from the single domain.
+
 ## Sequence Diagram
 
 ### Sign Up
@@ -44,8 +94,8 @@ sequenceDiagram
     participant User as User Aggregate
     participant Identity as Identity Aggregate
 
-    Client ->>+ Interface: POST /account/user/signup-with-credential
-    Interface ->>+ User: SignupWithCredential
+    Client ->>+ Interface: POST /account/user/sign-up-with-credential
+    Interface ->>+ User: SignUpWithCredential
     User ->> User: Execute
     User ->>- Interface: OK
     Interface ->>+ Identity: RegisterIdentity
@@ -64,7 +114,7 @@ sequenceDiagram
     participant Database
     participant Message Bus
 
-    Client ->>+ User: POST /account/user/signup-with-credential
+    Client ->>+ User: POST /account/user/sign-up-with-credential
     User ->> User: Validate
     par Event Store
         User ->> Database: Persist<br>user is signed up event
@@ -99,8 +149,8 @@ sequenceDiagram
     participant User as User Aggregate
     participant Identity as Identity Aggregate
 
-    Client ->>+ Interface: POST /account/user/signin-with-credential
-    Interface ->>+ User: SigninWithCredential
+    Client ->>+ Interface: POST /account/user/sign-in-with-credential
+    Interface ->>+ User: SignInWithCredential
     User ->> User: Match password
     User ->>- Interface: OK
     Interface ->>+ Identity: IssueAccessToken
