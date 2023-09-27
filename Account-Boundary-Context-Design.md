@@ -157,3 +157,33 @@ sequenceDiagram
     Identity ->>- Interface: OK
     Interface ->>- Client: OK
 ```
+
+### Sign Out
+
+```mermaid
+sequenceDiagram
+    actor Client
+    participant Interface as Account Interface
+    participant User as User Aggregate
+    participant Identity as Identity Aggregate
+
+    Client ->>+ Interface: POST /account/user/sign-out
+    Interface ->>+ Identity: InvalidateRefreshToken
+    Identity ->>- Interface: OK
+    Interface ->>- Client: OK
+```
+
+### Refresh Access Token
+
+```mermaid
+sequenceDiagram
+    actor Client
+    participant Interface as Account Interface
+    participant User as User Aggregate
+    participant Identity as Identity Aggregate
+
+    Client ->>+ Interface: POST /account/identity/refresh-access-token
+    Interface ->>+ Identity: RefreshAccessToken
+    Identity ->>- Interface: OK
+    Interface ->>- Client: OK
+```
