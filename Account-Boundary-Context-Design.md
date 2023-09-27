@@ -18,9 +18,20 @@ The user must provide e-mail and password information when requesting `Sign In`.
 
 The user's refresh token is removed when requesting `Sign Out`.
 
-## Sequence Diagram
+## Boundary Context and Aggregate
 
-If I were to design in the real world, I would use [DDD Crew's Bounded Context Canvas](https://github.com/ddd-crew/bounded-context-canvas) to dive deep. This is an examination for me so I will skip it. 
+If I were to design in the real world, I would use [DDD Crew's Bounded Context Canvas](https://github.com/ddd-crew/bounded-context-canvas) to dive deep. This is an examination for me so I will skip it.
+
+Based on the current requirements, Identity and User aggregates cooperate closely, and the incoming traffic variance would be similar. So, I determined that two aggregates in a single bounded context would be beneficial, and I named the bounded context Account. Account will be the first service, which means two aggregates are deployed in a single service.
+
+## API Design
+
+- `POST /<bounded context>/<owner aggregate>/<command>`
+- `GET /<bounded context>/<owner aggregate>/<query>`
+
+A bounded context will be a single deployment. In this situation, I agonised over whether an aggregate name should be in the API path. Just for now, it could add complexity and extra naming burden. However, what if we split the bounded context into two bounded contexts - User and Identity bounded contexts? In this situation, we should convert internal calls to external API calls and would be in trouble deciding which API belongs to which aggregate. I assumed it is good to determine the owner aggregate for an API in advance.
+
+## Sequence Diagram
 
 ### Sign Up
 
@@ -29,17 +40,20 @@ This diagram illustrates the happy path of signing up.
 ```mermaid
 sequenceDiagram
     actor Client
-    participant User
-    participant Identity
-    participant Database
+    box Black Account Bounded Context
+        participant Interface as Account Interface
+        participant User as User Aggregate
+        participant Identity as Identity Aggregate
+    end
 
-    Client ->>+ User: POST /account/user/signup-with-credential
-    User ->> User: Validate
-    User ->>+ Identity: POST /account/identity/register
-    Identity ->> Database: Persist identity
-    Identity ->>- User: OK
-    User ->> Database: Persist user
-    User ->>- Client: OK
+    Client ->>+ Interface: POST /account/user/signup-with-credential
+    Interface ->>+ User: SignupWithCredential
+    User ->> User: Execute
+    User ->>- Interface: OK
+    Interface ->>+ Identity: RegisterIdentity
+    Identity ->> Identity: Execute
+    Identity ->>- Interface: OK
+    Interface ->>- Client: OK
 ```
 
 If we want to use event sourcing for User aggregate (and not needed for Identity aggregate), the most straightforward flow could be like the one below.
