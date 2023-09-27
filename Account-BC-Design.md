@@ -20,6 +20,8 @@ The user's refresh token is removed when requesting `Sign Out`.
 
 ## Sequence Diagram
 
+If I were to design in the real world, I would use [DDD Crew's Bounded Context Canvas](https://github.com/ddd-crew/bounded-context-canvas) to dive deep. This is an examination for me so I will skip it. 
+
 ### Sign Up
 
 This diagram illustrates the happy path of signing up.
