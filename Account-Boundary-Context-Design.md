@@ -47,8 +47,8 @@ sequenceDiagram
     participant Identity as Identity Aggregate
 
     Client ->>+ Interface: Sign in
-    Interface ->>+ User: SignInWithCredential
-    User ->> User: Match password
+    Interface ->>+ User: VerifyCredential
+    User ->> User: Verify ID and password
     User ->>- Interface: OK
     Interface ->>+ Identity: IssueAccessToken
     Identity ->>- Interface: OK
@@ -67,8 +67,8 @@ sequenceDiagram
     participant Identity as Identity Aggregate
 
     Client ->>+ Interface: Sign in
-    Interface ->>+ User: SignInWithCredential
-    User ->> User: Match password
+    Interface ->>+ User: VerifyCredential
+    User ->> User: Verify ID and password
     User ->>+ Identity: IssueAccessToken
     Identity ->>- User: OK
     User ->>- Interface: OK
@@ -95,7 +95,7 @@ sequenceDiagram
     participant Identity as Identity Aggregate
 
     Client ->>+ Interface: POST /account/user/sign-up-with-credential
-    Interface ->>+ User: SignUpWithCredential
+    Interface ->>+ User: RegisterUser
     User ->> User: Execute
     User ->>- Interface: OK
     Interface ->>+ Identity: RegisterIdentity
@@ -103,42 +103,6 @@ sequenceDiagram
     Identity ->>- Interface: OK
     Interface ->>- Client: OK
 ```
-
-If we want to use event sourcing for User aggregate (and not needed for Identity aggregate), the most straightforward flow could be like the one below.
-
-```mermaid
-sequenceDiagram
-    actor Client
-    participant User
-    participant Identity
-    participant Database
-    participant Message Bus
-
-    Client ->>+ User: POST /account/user/sign-up-with-credential
-    User ->> User: Validate
-    par Event Store
-        User ->> Database: Persist<br>user is signed up event
-        User ->> Message Bus: Emit<br>user is signed up event
-    end
-    User ->>- Client: OK
-
-    Message Bus ->> Identity: Consume<br>user is signed up event
-    Identity ->> Identity: Validate
-    Identity ->> Identity: Register<br>identity
-    par Event Store
-        Identity ->> Database: Persist<br>identity
-        Identity ->> Message Bus: Emit<br>identity registered event
-    end
-
-    Message Bus ->> User: Consume<br>identity registered event
-    User ->> User: Validate
-    par Event Store
-        User ->> Database: Persiste<br>user is identified event
-        User ->> Message Bus: Emit<br>user is identified event
-    end
-```
-
-For its simplicity, let me try with the first scenario.
 
 ### Sign In
 
@@ -150,8 +114,7 @@ sequenceDiagram
     participant Identity as Identity Aggregate
 
     Client ->>+ Interface: POST /account/user/sign-in-with-credential
-    Interface ->>+ User: SignInWithCredential
-    User ->> User: Match password
+    Interface ->>+ User: VerifyCredential
     User ->>- Interface: OK
     Interface ->>+ Identity: IssueAccessToken
     Identity ->>- Interface: OK
