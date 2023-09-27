@@ -17,3 +17,15 @@ When requesting `Sign Up`, the user must provide this information: e-mail, passw
 When requesting `Sign In`, the user must provide e-mail and password information. When the password matches, our system responds with two JWT tokens: access token (with the role in the claim) and refresh token. The refresh token is persisted to detect refresh token reuse.
 
 When requesting `Sign Out`, the user's refresh token is removed.
+
+## Sequence Diagram
+
+### Sign Up
+
+```mermaid
+sequenceDiagram
+    Alice->>+John: Hello John, how are you?
+    Alice->>+John: John, can you hear me?
+    John-->>-Alice: Hi Alice, I can hear you!
+    John-->>-Alice: I feel great!
+```
