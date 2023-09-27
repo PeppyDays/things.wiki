@@ -89,3 +89,21 @@ sequenceDiagram
 ```
 
 For its simplicity, let me try with the first scenario.
+
+### Sign In
+
+```mermaid
+sequenceDiagram
+    actor Client
+    participant Interface as Account Interface
+    participant User as User Aggregate
+    participant Identity as Identity Aggregate
+
+    Client ->>+ Interface: POST /account/user/signin-with-credential
+    Interface ->>+ User: SigninWithCredential
+    User ->> User: Match password
+    User ->>- Interface: OK
+    Interface ->>+ Identity: IssueAccessToken
+    Identity ->>- Interface: OK
+    Interface ->>- Client: OK
+```
