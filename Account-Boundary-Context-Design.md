@@ -40,11 +40,9 @@ This diagram illustrates the happy path of signing up.
 ```mermaid
 sequenceDiagram
     actor Client
-    box Black Account Bounded Context
-        participant Interface as Account Interface
-        participant User as User Aggregate
-        participant Identity as Identity Aggregate
-    end
+    participant Interface as Account Interface
+    participant User as User Aggregate
+    participant Identity as Identity Aggregate
 
     Client ->>+ Interface: POST /account/user/signup-with-credential
     Interface ->>+ User: SignupWithCredential
