@@ -22,6 +22,8 @@ When requesting `Sign Out`, the user's refresh token is removed.
 
 ### Sign Up
 
+This diagram illustrates the happy path of signing up.
+
 ```mermaid
 sequenceDiagram
     actor Client
