@@ -83,9 +83,9 @@ There are pros and cons, and they may differ in every case. For this exercise, I
 
 ## Sequence Diagram
 
-### Sign Up
+All diagrams illustrate the happy path of use-cases.
 
-This diagram illustrates the happy path of signing up.
+### Sign Up
 
 ```mermaid
 sequenceDiagram
