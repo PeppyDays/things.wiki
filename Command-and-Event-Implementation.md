@@ -160,3 +160,5 @@ fn main() {
     dbg!(command_2);
 }
 ```
+
+The second disadvantage is similar to the first one. I have to implement command execution login in a single method (called `fn handle` in the example code). This limitation blocks implementing vertical slicing.
