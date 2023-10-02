@@ -116,7 +116,7 @@ impl Aggregate for BankAccount {
 
 I like this approach because it could enforce the same DDD implementations in all places and simplify the aggregate's behaviour.
 
-But I found some disadvantages. Firstly, commands are gathered in an `enum`, which means I have to do extra work to validate while building commands. For example, I have a `DepositMoney` command, and assume that `amount` property should have a value larger than 0. To do that, I should make an extra `struct` and link it into `enum` as follows.
+But I found some disadvantages. Firstly, commands are gathered in an `enum`, which means I have to do extra work to validate while building commands. For example, I have a `DepositMoney` command and assume that the `amount` property should have a value larger than 0. I should make an extra `struct` and link it into `enum` to do that.
 
 ```rust
 #[derive(Debug)]
@@ -162,3 +162,104 @@ fn main() {
 ```
 
 The second disadvantage is similar to the first one. I have to implement command execution login in a single method (called `fn handle` in the example code). This limitation blocks implementing vertical slicing.
+
+### Command and Event Trait, Executors for each Command in Aggregate
+
+I found this in one of the CQRS and ES implementation codes [here](https://github.com/Freyskeyd/chekov/tree/master). It looks like this crate forked [cqrs-es](https://docs.rs/cqrs-es/latest/cqrs_es/) and modified to the author's taste. This crate provides skeleton traits for command, event and aggregate as follows.
+
+```rust
+pub trait Event: Send + Sync + Clone {}
+
+pub trait EventApplier<E> {
+    fn apply(&mut self, event: &E) -> Result<(), EventApplierError>;
+}
+
+pub enum EventApplierError {
+    Unknown,
+}
+
+pub trait Command: Send + Sync {
+    type Identifier;
+    type Event: Event;
+
+    fn get_identifier(&self) -> Self::Identifier;
+}
+
+pub trait CommandExecutor<T: Command>: Aggregate {
+    fn execute(state: &Self, command: T) -> Result<Vec<T::Event>, CommandExecutorError>;
+}
+
+pub trait Aggregate {
+    type Identifier;
+
+    fn get_identifier(&self) -> Self::Identifier;
+}
+```
+
+And I could implement command and its executors in an aggregate as follows.
+
+```rust
+pub enum AccountStatus {
+    Initialised,
+    Active,
+    Deleted,
+}
+
+#[derive(Debug)]
+pub struct Account {
+    pub account_id: Uuid,
+    pub name: String,
+    pub status: AccountStatus,
+}
+
+impl Aggregate for Account {
+    type Identifier = Uuid;
+
+    fn get_identifier(&self) -> Self::Identifier {
+        self.account_id
+    }
+}
+
+pub struct DeleteAccount {
+    pub account_id: Uuid,
+}
+
+impl Command for DeleteAccount {
+    type Identifier = Uuid;
+    type Event = AccountDeleted;
+
+    fn get_identifier(&self) -> Self::Identifier {
+        self.account_id
+    }
+}
+
+pub struct AccountDeleted {
+    pub account_id: Uuid,
+}
+
+impl Event for AccountDeleted {}
+
+impl CommandExecutor<DeleteAccount> for Account {
+    fn execute(
+        _state: &Self,
+        command: DeleteAccount,
+    ) -> Result<Vec<AccountDeleted>, CommandExecutorError> {
+        Ok(vec![AccountDeleted {
+            account_id: command.account_id,
+        }])
+    }
+}
+
+impl EventApplier<AccountDeleted> for Account {
+    fn apply(&mut self, _event: &AccountDeleted) -> Result<(), crate::frame::EventApplierError> {
+        self.status = AccountStatus::Deleted;
+        Ok(())
+    }
+}
+```
+
+Commands are defined in a different struct and should be implement `Command` trait. Aggregate should implement `CommandExecutor<C>` for each command. This looks verbose, but eliminates the two disadvantages in the previous approach. I could validate while building command because commands are implemented in a separate struct. I could locate command and executor implementation for vertical slicing if I want to do that.
+
+## Conclusion
+
+For now, I don't see any disadvantage for the third approach. So let me try with the approach.
