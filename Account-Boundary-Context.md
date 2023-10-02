@@ -4,7 +4,7 @@
 - Identity aggregate issues and validate JWT token that also maintains roles
 - Basic functionalities - sign up, sign in and sign out are required, and sign in is established by emails and password
 - When entering my page, the user's information should be shown as follows
-  - Name, birth year, email, preferred locale, role
+  - Name, email, preferred language
 
 ## Ubiquitous Language and Specific Policy
 
