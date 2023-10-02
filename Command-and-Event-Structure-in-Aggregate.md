@@ -260,14 +260,13 @@ impl EventApplier<AccountDeleted> for Account {
 
 Commands are defined in a different struct and should be implement `Command` trait. Aggregate should implement `CommandExecutor<C>` for each command. This looks verbose, but eliminates the two disadvantages in the previous approach. I could validate while building command because commands are implemented in a separate struct. I could locate command and executor implementation for vertical slicing if I want to do that.
 
-However, this requires to run command executors in this way.
+Commands are executed like this. The previous approach executes a command from the aggregate instance method, which is a bit different.
 
 ```rust
-Aggregate::execute(Command)
+let account = Account::default();
+Account::execute(&account, command);
 ```
-
-To work with this, I need to inject instantiating the aggregate instance in the executor. This blows my mind.
 
 ## Conclusion
 
-I choose the second approach. For now, implement until aggregate and command infrastructure, and extend it beyond CQRS and ES later.
+I choose the third approach.
