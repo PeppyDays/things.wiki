@@ -269,4 +269,14 @@ Account::execute(&account, command);
 
 ## Conclusion
 
-I choose the third approach.
+I'm still now sure which way executing a command is better. Both works for sure very well, but this is a conceptual and theoretical issue .. 
+
+```rust
+// the second approach
+account.execute(command);
+
+// the third approach
+Account::execute(&account, command);
+```
+
+I like all the other aspects from the third approach, so I'll do with it.
