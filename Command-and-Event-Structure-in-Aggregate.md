@@ -258,9 +258,9 @@ impl EventApplier<AccountDeleted> for Account {
 }
 ```
 
-Commands are defined in a different struct and should be implement `Command` trait. Aggregate should implement `CommandExecutor<C>` for each command. This looks verbose, but eliminates the two disadvantages in the previous approach. I could validate while building command because commands are implemented in a separate struct. I could locate command and executor implementation for vertical slicing if I want to do that.
+Commands are defined in a different struct and should be implemented in the `Command` trait. Aggregate should implement `CommandExecutor<C>` for each command. This looks verbose but eliminates the two disadvantages of the previous approach. I could validate while building commands because commands are implemented in a separate struct. I could locate command and executor implementation for vertical slicing if I want to do that.
 
-Commands are executed like this. The previous approach executes a command from the aggregate instance method, which is a bit different.
+Commands are executed like this. The previous approach executes a command from the aggregate instance method, which is slightly different.
 
 ```rust
 let account = Account::default();
@@ -269,7 +269,7 @@ Account::execute(&account, command);
 
 ## Conclusion
 
-I'm still now sure which way executing a command is better. Both works for sure very well, but this is a conceptual and theoretical issue .. 
+I'm still not sure which way executing a command is better. Both work very well, but this is a conceptual and theoretical issue .. 
 
 ```rust
 // the second approach
@@ -279,4 +279,20 @@ account.execute(command);
 Account::execute(&account, command);
 ```
 
-I like all the other aspects from the third approach, so I'll do with it.
+I like the third approach's other aspects, so I'll do with it.
+
+## Fixing Notes #1
+
+I wanted to make an internal crate for governing aggregate, command and event structure. The reason was that I would expect the meta-programming design would be helpful to implement CQRS and ES later.
+
+I struggled for several days and couldn't find a suitable design due to the Rust's trait characteristic. The method I want to achieve looks like this.
+
+- Aggregate trait for all root aggregate implementation
+- Command trait for all command implementation
+- Event trait for all event implementation
+- Aggregate has `pending_events` that has events generated during handling a command
+  - This is impossible because Rust doesn't have an inheritance
+- The `pending_events` should be the implementation of the event trait, so the aggregate trait should have the implementation of the event trait
+  - This is impossible because Rust doesn't allow traits to be used in a definition of trait for now
+
+The third option I chose firstly depends on the trait in trait, which is too complex or impossible for me. So, I'll try with the second option. The second option at least uses `enum` for commands and events, which means there is no need to implement trait of trait.
