@@ -94,7 +94,7 @@ sequenceDiagram
     participant User as User Aggregate
     participant Identity as Identity Aggregate
 
-    Client ->>+ Interface: POST /account/user/sign-up-with-credential
+    Client ->>+ Interface: POST /account/user/sign-up
     Interface ->>+ User: RegisterUser
     User ->> User: Execute
     User ->>- Interface: OK
@@ -113,10 +113,10 @@ sequenceDiagram
     participant User as User Aggregate
     participant Identity as Identity Aggregate
 
-    Client ->>+ Interface: POST /account/user/sign-in-with-credential
+    Client ->>+ Interface: POST /account/user/sign-in
     Interface ->>+ User: VerifyCredential
     User ->>- Interface: OK
-    Interface ->>+ Identity: IssueAccessToken
+    Interface ->>+ Identity: IssueTokens
     Identity ->>- Interface: OK
     Interface ->>- Client: OK
 ```
@@ -131,7 +131,7 @@ sequenceDiagram
     participant Identity as Identity Aggregate
 
     Client ->>+ Interface: POST /account/user/sign-out
-    Interface ->>+ Identity: InvalidateRefreshToken
+    Interface ->>+ Identity: InvalidateTokens
     Identity ->>- Interface: OK
     Interface ->>- Client: OK
 ```
@@ -145,8 +145,8 @@ sequenceDiagram
     participant User as User Aggregate
     participant Identity as Identity Aggregate
 
-    Client ->>+ Interface: POST /account/identity/refresh-access-token
-    Interface ->>+ Identity: RefreshAccessToken
+    Client ->>+ Interface: POST /account/identity/refresh-tokens
+    Interface ->>+ Identity: RefreshTokens
     Identity ->>- Interface: OK
     Interface ->>- Client: OK
 ```
